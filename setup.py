@@ -48,6 +48,12 @@ setup(
     extras_require={
         "all": ["pycocotools", "opencv-python", "onnx", "onnxruntime"],
         "dev": ["flake8", "isort", "black", "mypy"],
+        "test": ["pytest"],
+    },
+    entry_points={
+        "console_scripts": [
+            "medsam-mica=medsam_mica.cli:main",
+        ]
     },
     cmdclass={
         'install': CustomInstall,

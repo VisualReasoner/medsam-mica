@@ -1,0 +1,55 @@
+{
+  "plan_name": "med_mica_stage1_exact_open_public",
+  "description": "Exact stage-1 implementation for Med-MICA using immediately downloadable public datasets and an RTX 6000-compatible benchmarking pipeline.",
+  "goals": [
+    "Build a cross-domain failure bank for promptable medical segmentation.",
+    "Cover multiple medical imaging modalities with public datasets that can be downloaded programmatically.",
+    "Support box and point prompts for MedSAM benchmarking before mechanistic tracing and repair."
+  ],
+  "datasets": [
+    {
+      "name": "flare22_ct",
+      "role": "CT abdomen benchmark",
+      "modality": "CT",
+      "anatomy": "abdomen",
+      "downloadable": true
+    },
+    {
+      "name": "msd_prostate_mri",
+      "role": "MRI benchmark",
+      "modality": "MRI",
+      "anatomy": "prostate",
+      "downloadable": true
+    },
+    {
+      "name": "msd_hippocampus_mri",
+      "role": "MRI unseen-anatomy benchmark",
+      "modality": "MRI",
+      "anatomy": "hippocampus",
+      "downloadable": true
+    },
+    {
+      "name": "camus_us",
+      "role": "Ultrasound benchmark",
+      "modality": "ultrasound",
+      "anatomy": "cardiac",
+      "downloadable": true
+    },
+    {
+      "name": "kvasir_seg_endoscopy",
+      "role": "Endoscopy benchmark",
+      "modality": "endoscopy",
+      "anatomy": "polyp",
+      "downloadable": true
+    }
+  ],
+  "prompt_types": [
+    "box",
+    "point"
+  ],
+  "rtx6000_notes": {
+    "target_partition": "gpu_rtx6000",
+    "target_gpu": "rtx_pro_6000_blackwell:1",
+    "recommended_batching": "box and point evaluation are run sample-wise to keep memory stable on single-GPU jobs."
+  }
+}

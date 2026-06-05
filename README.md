@@ -106,6 +106,78 @@ python utils/ckpt_convert.py # Please set the corresponding checkpoint path firs
 python train_one_gpu.py
 ```
 
+## Med-MICA Research Scaffold
+
+This clone now also includes `medsam_mica`, a lightweight implementation scaffold for:
+
+- failure-bank construction for matched clean/corrupted medical segmentation cases
+- activation tracing across the image encoder, prompt encoder, and mask decoder
+- segmentation-specific activation patching with Dice, Boundary F1, FN/FP, and HD95 deltas
+- sparse autoencoder feature discovery
+- lightweight repair modules for feature steering and causal routing adapters
+
+Example commands:
+
+```bash
+python -m medsam_mica failure-bank \
+  --input cases.jsonl \
+  --output outputs/failure_bank.json \
+  --match-on anatomy \
+  --contrast-on modality prompt_type
+```
+
+```bash
+python -m medsam_mica trace-box \
+  --checkpoint work_dir/MedSAM/medsam_vit_b.pth \
+  --image assets/img_demo.png \
+  --box "[95,255,190,350]" \
+  --modules image_encoder.blocks.11 mask_decoder.transformer.layers.1 \
+  --output outputs/trace_summary.json
+```
+
+```bash
+python -m medsam_mica patch-box \
+  --checkpoint work_dir/MedSAM/medsam_vit_b.pth \
+  --clean-image clean.png \
+  --clean-box "[95,255,190,350]" \
+  --corrupt-image corrupt.png \
+  --corrupt-box "[90,248,188,351]" \
+  --target-mask corrupt_mask.png \
+  --module-name image_encoder.blocks.11 \
+  --output outputs/patch_results.json
+```
+
+```bash
+python -m medsam_mica routing-graph \
+  --input outputs/patch_results.json \
+  --output outputs/routing_graph.json
+```
+
+Stage-1 paper pipeline commands:
+
+```bash
+python scripts/download_medsam_checkpoint.py \
+  --output-path work_dir/MedSAM/medsam_vit_b.pth
+```
+
+```bash
+python scripts/download_paper_datasets.py \
+  --raw-root data/raw \
+  --datasets flare22_ct msd_prostate_mri msd_hippocampus_mri camus_us kvasir_seg_endoscopy
+```
+
+```bash
+python scripts/prepare_paper_datasets.py \
+  --raw-root data/raw \
+  --processed-root data/processed \
+  --datasets flare22_ct msd_prostate_mri msd_hippocampus_mri
+```
+
+```bash
+sbatch slurm/submit_stage1_download_prepare.sbatch
+sbatch slurm/submit_rtx6000_stage1_eval.sbatch
+```
+
 
 
 ## Acknowledgements
